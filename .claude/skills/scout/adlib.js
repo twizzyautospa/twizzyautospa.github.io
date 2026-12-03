@@ -74,11 +74,17 @@ function frames(video, dir) {
       await page.waitForTimeout(8000);
       const text = await page.evaluate(() => document.body.innerText);
       const block = adBlock(text, id);
-      const media = await page.evaluate(() => ({
-        imgs: [...document.images].filter((i) => /fbcdn|scontent/.test(i.src) && i.naturalWidth >= 300).map((i) => i.src),
-        vids: [...document.querySelectorAll('video')].map((v) => v.currentSrc || v.src).filter(Boolean),
-        posters: [...document.querySelectorAll('video')].map((v) => v.poster).filter(Boolean),
-      }));
+      // The ad opens in a "Link to ad" dialog over an unrelated ad list; read media only from the dialog.
+      const media = await page.evaluate(() => {
+        const root = [...document.querySelectorAll('[role="dialog"]')].pop() || document;
+        return {
+          scoped: root !== document,
+          imgs: [...root.querySelectorAll('img')].filter((i) => /fbcdn|scontent/.test(i.src) && i.naturalWidth >= 300).map((i) => i.src),
+          vids: [...root.querySelectorAll('video')].map((v) => v.currentSrc || v.src).filter(Boolean),
+          posters: [...root.querySelectorAll('video')].map((v) => v.poster).filter(Boolean),
+        };
+      });
+      result.media_scoped_to_dialog = media.scoped;
       result.ok = !!block;
       result.active = /\nActive\n/.test('\n' + text.slice(Math.max(0, text.indexOf('Library ID: ' + id) - 40)));
       result.started = startedFrom(block);
