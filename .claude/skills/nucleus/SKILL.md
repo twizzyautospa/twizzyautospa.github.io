@@ -26,6 +26,8 @@ Nucleus's brain lives in Shayan's private Notion workspace, not in this repo
      Forge's own requests go through the `forge` skill
    - "Architect" / "new client" / "build <client>" → Architect's job: use the
      `architect` skill (or message the Architect session)
+   - "Scout" / research a niche / competitors' ads / pain points → Scout's job:
+     use the `scout` skill (or message the Scout session)
 3. A direct instruction from Shayan in chat counts as approval. Log it in
    Actions & Approvals with Source = Shayan.
 4. Never write ad data, client numbers or account IDs into this repository.
