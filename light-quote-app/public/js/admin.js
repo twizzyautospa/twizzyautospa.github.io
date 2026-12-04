@@ -52,7 +52,7 @@ async function showOverview() {
   const t = overview.totals;
   setHtml(page, html`
     <div class="page-head"><h1>Overview</h1></div>
-    ${overview.previewsAvailable ? "" : html`<p class="notice notice-warn" style="margin-bottom:16px"><strong>Lighting previews are off.</strong> They switch on once this site has its first production deploy on Netlify (AI Gateway), or when a GEMINI_API_KEY is set.</p>`}
+    ${overview.previewsAvailable ? "" : html`<p class="notice notice-warn" style="margin-bottom:16px"><strong>Lighting previews are off.</strong> The platform has no AI allowance right now. On Netlify this usually means the account is out of credits or AI is switched off in the team settings.</p>`}
     <div class="tiles">
       <div class="tile"><div class="label">Active installers</div><div class="value">${t.activeInstallers}<span class="small muted"> / ${t.installers}</span></div></div>
       <div class="tile"><div class="label">Leads, all time</div><div class="value">${t.leads}</div></div>
@@ -101,8 +101,8 @@ function crmCard(crm, results) {
       <dt>Failed to sync</dt><dd>${crm.failingLeads ? html`<strong style="color:var(--bad)">${crm.failingLeads}</strong> (open the lead to see why)` : "0"}</dd>
       <dt>Last push</dt><dd>${crm.lastPushAt ? timeAgo(crm.lastPushAt) : "Nothing sent yet"}</dd>
     </dl>
-    <p class="small muted">New requests, quotes and bookings are pushed to the pipeline as they happen. Jobs booked, completed or lost in the pipeline are pulled in every 15 minutes.</p>
-    <p class="small muted">Quote follow-ups: when a quote goes unanswered for an installer's follow-up period, its contact gets the tag <strong>lumiquote-quote-followup</strong>, which a GoHighLevel workflow can use to send a reminder. The tag comes off when the customer accepts or declines.</p>
+    <p class="small muted">New requests, quotes and bookings are pushed to the pipeline as they happen. Jobs booked, completed or lost in the pipeline are pulled in only when you press the button below.</p>
+    <p class="small muted">Quote follow-ups: each time you pull, a quote that has gone unanswered for an installer's follow-up period gets the tag <strong>lumiquote-quote-followup</strong>, which a GoHighLevel workflow can use to send a reminder. The tag comes off when the customer accepts or declines.</p>
     <div><button type="button" class="btn btn-secondary" id="crm-sync" ${raw(crm.tokenSet && crm.installers ? "" : "disabled")}>Pull from pipeline now</button></div>
     ${results ? html`<ul class="tips">${results.length ? results.map((r) => html`<li>${r.installer}: ${r.error ? html`<span style="color:var(--bad)">${r.error}</span>` : `checked ${r.checked}, updated ${r.updated}, added ${r.imported}, followed up ${r.followedUp ?? 0}`}</li>`) : html`<li>No linked installers.</li>`}</ul>` : ""}`;
 }
