@@ -20,7 +20,7 @@ import {
 } from "../lib/auth.mts";
 import { checkKey, looksLikeKey, PREVIEW_MODELS, previewProvider } from "../lib/ai.mts";
 import { getPlatform, updatePlatform } from "../lib/platform.mts";
-import { cleanCrmConfig, crmActive, pullAll, pushLeadToCrm, suggestStages } from "../lib/crm.mts";
+import { cleanCrmConfig, crmActive, followUpQuotesSometimes, pushLeadToCrm, suggestStages } from "../lib/crm.mts";
 import { ghlReady, listPipelines } from "../lib/ghl.mts";
 import { j, sql } from "../lib/db.mts";
 import { parseImageDataUrl, readFile } from "../lib/files.mts";
@@ -448,6 +448,8 @@ async function installerRoutes(ctx: Ctx): Promise<Response> {
   }
 
   if (resource === "leads" && !id && req.method === "GET") {
+    // Opening the dashboard is the moment unanswered quotes are checked; there is no timer.
+    ctx.context.waitUntil(followUpQuotesSometimes(installer));
     const rows = await sql()`
       SELECT l.*, ${installer.companyName}::text AS company_name FROM leads l
       WHERE l.installer_id = ${installer.id} ORDER BY l.created_at DESC LIMIT 500`;
@@ -545,12 +547,6 @@ async function adminRoutes(ctx: Ctx): Promise<Response> {
       previewModels: PREVIEW_MODELS,
       crm: await crmSummary(),
     });
-  }
-
-  // Pull booked, completed and lost jobs from every linked CRM pipeline right now.
-  if (resource === "crm-sync" && req.method === "POST") {
-    const rows = await sql()`SELECT * FROM installers WHERE crm IS NOT NULL`;
-    return json({ results: await pullAll(rows.map(toInstaller)), crm: await crmSummary() });
   }
 
   // The CRM account's pipelines and stages, with a suggested stage for each status, for linking an installer.

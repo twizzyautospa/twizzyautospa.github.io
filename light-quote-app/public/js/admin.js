@@ -91,7 +91,7 @@ async function showOverview() {
     ${leadsTable(recent.leads.slice(0, 8))}`);
 }
 
-function crmCard(crm, results) {
+function crmCard(crm) {
   return html`
     <div class="section-title" style="margin:0">GoHighLevel sync</div>
     ${crm.tokenSet ? "" : html`<p class="notice notice-warn">The GoHighLevel token is not set on this site, so nothing is syncing.</p>`}
@@ -101,10 +101,8 @@ function crmCard(crm, results) {
       <dt>Failed to sync</dt><dd>${crm.failingLeads ? html`<strong style="color:var(--bad)">${crm.failingLeads}</strong> (open the lead to see why)` : "0"}</dd>
       <dt>Last push</dt><dd>${crm.lastPushAt ? timeAgo(crm.lastPushAt) : "Nothing sent yet"}</dd>
     </dl>
-    <p class="small muted">New requests, quotes and bookings are pushed to the pipeline as they happen. Jobs booked, completed or lost in the pipeline are pulled in only when you press the button below.</p>
-    <p class="small muted">Quote follow-ups: each time you pull, a quote that has gone unanswered for an installer's follow-up period gets the tag <strong>lumiquote-quote-followup</strong>, which a GoHighLevel workflow can use to send a reminder. The tag comes off when the customer accepts or declines.</p>
-    <div><button type="button" class="btn btn-secondary" id="crm-sync" ${raw(crm.tokenSet && crm.installers ? "" : "disabled")}>Pull from pipeline now</button></div>
-    ${results ? html`<ul class="tips">${results.length ? results.map((r) => html`<li>${r.installer}: ${r.error ? html`<span style="color:var(--bad)">${r.error}</span>` : `checked ${r.checked}, updated ${r.updated}, added ${r.imported}, followed up ${r.followedUp ?? 0}`}</li>`) : html`<li>No linked installers.</li>`}</ul>` : ""}`;
+    <p class="small muted">One way: new requests, quotes and bookings are sent to the pipeline as they happen. Changes made in GoHighLevel do not come back into Lumiquote.</p>
+    <p class="small muted">Quote follow-ups: when an installer opens their dashboard, any quote unanswered for their follow-up period gets the tag <strong>lumiquote-quote-followup</strong>, which a GoHighLevel workflow can use to send a reminder. The tag comes off when the customer accepts or declines.</p>`;
 }
 
 /* ---------- installers ---------- */
@@ -247,8 +245,8 @@ function renderCrmLink(installer, pipelineId) {
   const option = (value, label, current) => html`<option value="${value}" ${raw(value === current ? "selected" : "")}>${label}</option>`;
   setHtml($("#crm-link-body"), html`
     <p class="small muted">${installer.crm
-      ? "Linked. New requests, quotes and bookings go into this pipeline, and jobs moved in the CRM update here."
-      : "Not linked. Pick this installer's pipeline to sync their leads both ways."}</p>
+      ? "Linked. New requests, quotes and bookings are sent into this pipeline."
+      : "Not linked. Pick the pipeline this installer's leads should be sent to."}</p>
     <label class="field"><span>Pipeline</span>
       <select name="pipelineId" id="crm-pipeline">
         ${option("", "Not linked", pipelineId)}${pipelinesCache.map((p) => option(p.id, p.name, pipelineId))}
@@ -261,11 +259,10 @@ function renderCrmLink(installer, pipelineId) {
               ${option("", "Choose a stage", chosen[key] ?? "")}${pipeline.stages.map((stage) => option(stage.id, stage.name, chosen[key] ?? ""))}
             </select></label>`)}
       </div>
-      <label class="row"><input type="checkbox" name="importBooked" ${raw(saved?.importBooked === false ? "" : "checked")} style="width:20px;height:20px"> <span>Also bring in jobs booked in the CRM that did not start as a quote request</span></label>
       <label class="field"><span>Follow up unanswered quotes after (days)</span>
         <input type="number" name="followUpDays" min="0" max="30" step="1" value="${saved?.followUpDays ?? 2}">
         <span class="hint">The contact is tagged <strong>lumiquote-quote-followup</strong> so a workflow can send a reminder. 0 turns this off.</span></label>
-      <p class="small muted">Only changes made after linking are synced, so old history is not copied in.</p>` : ""}
+      <p class="small muted">Only requests that come in after linking are sent.</p>` : ""}
     <div><button type="submit" class="btn btn-secondary">${pipeline ? "Save CRM link" : installer.crm ? "Remove CRM link" : "Save"}</button></div>`);
 }
 
@@ -362,12 +359,6 @@ document.addEventListener("click", async (event) => {
   const closest = (selector) => target.closest?.(selector);
 
   if (target.id === "new-installer") return openNewInstaller();
-  if (target.id === "crm-sync") {
-    return busy(target, async () => {
-      const { results, crm } = await api("admin/crm-sync", { method: "POST", body: {} });
-      setHtml($("#crm-card"), crmCard(crm, results));
-    });
-  }
   if (target.id === "save-previews") {
     return busy(target, async () => {
       setPlatform(await api("admin/platform", { method: "PUT", body: { previewQuality: $("#platform-quality").value, ownKeys: $("#platform-ownkeys").checked, ...($("#platform-fallback") ? { previewFallback: $("#platform-fallback").checked } : {}) } }));
@@ -471,7 +462,7 @@ document.addEventListener("submit", async (event) => {
     if (pipelineId) {
       const stages = Object.fromEntries(CRM_STAGES.map(([key]) => [key, data.get(`stage-${key}`) || ""]));
       if (Object.values(stages).some((id) => !id)) return toast("Choose a stage for each step", "error");
-      crm = { provider: "ghl", pipelineId, stages, importBooked: data.get("importBooked") === "on", followUpDays: Number(data.get("followUpDays")) };
+      crm = { provider: "ghl", pipelineId, stages, followUpDays: Number(data.get("followUpDays")) };
       if (installer?.crm?.pipelineId === pipelineId) crm.since = installer.crm.since;
     }
     await busy(form.querySelector('button[type="submit"]'), async () => {
