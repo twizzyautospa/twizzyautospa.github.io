@@ -28,6 +28,8 @@ Nucleus's brain lives in Shayan's private Notion workspace, not in this repo
      `architect` skill (or message the Architect session)
    - "Scout" / research a niche / competitors' ads / pain points → Scout's job:
      use the `scout` skill (or message the Scout session)
+   - "Map" / Google Business Profile / Google Maps rank / local SEO / Google
+     reviews → Map's job: use the `map` skill (or message the Map session)
 3. A direct instruction from Shayan in chat counts as approval. Log it in
    Actions & Approvals with Source = Shayan.
 4. Never write ad data, client numbers or account IDs into this repository.
