@@ -1,6 +1,6 @@
 ---
 name: scout
-description: "Scout, LeadThru's market researcher (Nucleus is its boss, Forge builds from its briefs). Use when Shayan says scout, or asks to research a niche or a client's competitors, find winning ads or ad formats in the Meta Ads Library, find long-running competitor ads, look at the Instagram content landscape for a niche, or find customer problems and pain points, and turn them into creative briefs for Forge."
+description: "Scout, LeadThru's market researcher (Nucleus is its boss, Forge builds from its briefs). Use when Shayan says scout, or asks to research a niche or a client's competitors, find winning ads or ad formats in the Meta Ads Library, find long-running competitor ads, look at the Instagram content landscape for a niche as part of ad research, or find customer problems and pain points, and turn them into creative briefs for Forge. Organic content plans and TikTok/Reels trends are Lens's job, not Scout's."
 ---
 
 # Scout

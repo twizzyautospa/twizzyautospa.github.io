@@ -30,6 +30,9 @@ Nucleus's brain lives in Shayan's private Notion workspace, not in this repo
      use the `scout` skill (or message the Scout session)
    - "Map" / Google Business Profile / Google Maps rank / local SEO / Google
      reviews → Map's job: use the `map` skill (or message the Map session)
+   - "Lens" / organic content / organic video ideas / TikTok or Reels trends /
+     Q&A questions / an organic content plan → Lens's job: use the `lens` skill
+     (or message the Lens session)
 3. A direct instruction from Shayan in chat counts as approval. Log it in
    Actions & Approvals with Source = Shayan.
 4. Never write ad data, client numbers or account IDs into this repository.
